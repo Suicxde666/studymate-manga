@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudyMate Manga | ร้านหนังสือมังงะ</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+    try {
+      if (sessionStorage.getItem('StudyMate-loader-shown') === 'true') {
+        document.documentElement.classList.add('skip-page-loader');
+      }
+    } catch (_) {}
+  </script>
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body>
+  <div class="page-loader" id="page-loader" role="status" aria-label="กำลังโหลดหน้า">
+    <div class="loader" aria-hidden="true">
+      <span class="loader-word">
+        <span>L</span><span>O</span><span>A</span><span>D</span><span>I</span><span>N</span><span>G</span>
+      </span>
+      <span class="loader-caption">StudyMate MANGA</span>
+    </div>
+  </div>
+  <header>
+    <a class="brand" href="/">
+  <i data-lucide="book-heart" aria-hidden="true"></i>
+  <span>StudyMate <b>Manga</b></span>
+</a>
+
+    <nav aria-label="เมนูหลัก">
+      <a class="nav-link <%= currentPath === '/' ? 'active' : '' %>" href="/">
+        <i data-lucide="house" aria-hidden="true"></i> หน้าหลัก
+      </a>
+      <a class="nav-link <%= currentPath.startsWith('/products') ? 'active' : '' %>" href="/products">
+        <i data-lucide="book-open" aria-hidden="true"></i> สินค้าทั้งหมด
+      </a>
+      <a class="nav-link <%= currentPath === '/topup' ? 'active' : '' %>" href="/topup">
+        <i data-lucide="wallet" aria-hidden="true"></i> เติมเงิน
+      </a>
+      <a class="nav-link" href="/#contact">
+        <i data-lucide="message-circle" aria-hidden="true"></i> ติดต่อเรา
+      </a>
+
+      <% if (currentUser && isAdmin) { %>
+        <a class="nav-link <%= currentPath === '/admin' || currentPath.startsWith('/admin/products') ? 'active' : '' %>" href="/admin">
+          <i data-lucide="package-search" aria-hidden="true"></i> จัดการสินค้า
+        </a>
+        <a class="nav-link <%= currentPath.startsWith('/admin/orders') ? 'active' : '' %>" href="/admin/orders">
+          <i data-lucide="clipboard-list" aria-hidden="true"></i> คำสั่งซื้อ
+        </a>
+        <form class="nav-logout" action="/admin/logout" method="post">
+          <button class="nav-logout-button" type="submit">
+            <i data-lucide="log-out" aria-hidden="true"></i> ออกจากระบบ
+          </button>
+        </form>
+      <% } else if (currentUser) { %>
+        <a class="nav-link <%= currentPath.startsWith('/account/orders') ? 'active' : '' %>" href="/account/orders">
+          <i data-lucide="history" aria-hidden="true"></i> ประวัติ
+        </a>
+        <a class="wallet-pill" href="/topup" aria-label="เติมเงิน ยอดคงเหลือ ฿<%= Number(currentBalance || 0).toFixed(2) %>">
+          <i data-lucide="wallet" aria-hidden="true"></i> ฿<%= Number(currentBalance || 0).toFixed(2) %>
+        </a>
+        <details class="profile-menu">
+          <summary>
+            <span class="avatar"><%= (profileUsername || currentUser.username || '').slice(0, 1).toUpperCase() %></span>
+            <span><%= profileUsername || currentUser.username %></span>
+            <i class="profile-caret" data-lucide="chevron-down" aria-hidden="true"></i>
+          </summary>
+          <div class="profile-dropdown">
+            <strong><%= profileUsername || currentUser.username %></strong>
+            <small>StudyMate MANGA MEMBER</small>
+            <form action="/auth/logout" method="post">
+              <button type="submit"><i data-lucide="log-out" aria-hidden="true"></i> ออกจากระบบ</button>
+            </form>
+          </div>
+        </details>
+      <% } else { %>
+        <a class="nav-link" href="/auth/login"><i data-lucide="log-in" aria-hidden="true"></i> เข้าสู่ระบบ</a>
+        <a class="nav-join rainbow-hover" href="/auth/register">
+          <span class="sp">สมัครสมาชิก</span>
+        </a>
+      <% } %>
+    </nav>
+  </header>
+<audio id="background-music" playsinline preload="metadata" data-music-tracks="<%= encodeURIComponent(JSON.stringify(musicTracks || [])) %>">
+  <% if (musicTracks && musicTracks.length) { %><source src="<%= musicTracks[0].src %>"><% } %>
+</audio>
+<aside class="music-player-card" id="music-player-card" aria-label="เครื่องเล่นเพลง"
+  style="--music-card-cover: url('<%= musicTracks && musicTracks.length && musicTracks[0].cover ? musicTracks[0].cover : '/photo/card1.png' %>')">
+  <div class="music-card-top">
+   <img
+  id="music-cover-image"
+  class="music-cover-image"
+  src="<%= musicTracks && musicTracks.length && musicTracks[0].cover ? musicTracks[0].cover : '/photo/card1.png' %>"
+  alt="" aria-hidden="true"/>
+
+    <div class="music-track-copy">
+      <strong id="music-track-title">
+        <%= musicTracks && musicTracks.length ? musicTracks[0].title : 'ยังไม่มีเพลง' %>
+      </strong>
+      <span id="music-track-artist">
+        <%= musicTracks && musicTracks.length ? musicTracks[0].artist : 'เพิ่มเพลงใน public/audio' %>
+      </span>
+    </div>
+
+    <button
+      type="button"
+      class="music-favorite"
+      id="music-favorite"
+      aria-label="เพิ่มเพลงในรายการโปรด"
+      aria-pressed="false"
+      title="ถูกใจเพลง"
+    >
+      <i data-lucide="heart" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div class="music-controls">
+    <button type="button" class="music-control-button" id="music-mute"
+  aria-label="ปิดเสียง" title="ปิดเสียง">
+  <i data-lucide="volume-2" aria-hidden="true"></i>
+</button>
+
+    <button type="button" class="music-control-button music-repeat" id="music-repeat"
+      aria-label="เปิดเล่นซ้ำเพลง" aria-pressed="false" title="เล่นซ้ำเพลง">
+      <i data-lucide="repeat" aria-hidden="true"></i>
+    </button>
+
+    <button type="button" class="music-control-button" id="music-previous"
+      aria-label="เพลงก่อนหน้า" title="เพลงก่อนหน้า">
+      <i data-lucide="skip-back" aria-hidden="true"></i>
+    </button>
+
+    <button type="button" class="music-play-button" id="music-toggle"
+      aria-label="เล่นเพลง" title="เล่นเพลง">
+      <i data-lucide="play" aria-hidden="true"></i>
+    </button>
+
+    <button type="button" class="music-control-button" id="music-next"
+      aria-label="เพลงถัดไป" title="เพลงถัดไป">
+      <i data-lucide="skip-forward" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div class="music-progress">
+    <input id="music-seek" type="range" min="0" max="1000" value="0"
+      aria-label="ตำแหน่งเวลาเพลง">
+    <div class="music-time-row">
+      <span id="music-current-time">0:00</span>
+      <span id="music-duration">0:00</span>
+    </div>
+  </div>
+</aside>
+  <main>

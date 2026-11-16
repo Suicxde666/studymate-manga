@@ -1,0 +1,12 @@
+<%- include('../partials/header') %>
+    <section class="auth-panel admin-auth"><p class="eyebrow">STAFF ACCESS</p><h1>เข้าสู่ระบบผู้ดูแล</h1><p class="subtext">สำหรับจัดการหนังสือและคำสั่งซื้อ</p>
+    <% if(error){ %>
+        <p class="error">
+            <%= error %>
+        </p>
+        <% } %>
+            <form action="/admin/login" method="post" class="auth-form"><label>ชื่อผู้ใช้หรืออีเมล
+                    <input type="text" name="login" required>
+                </label><label>Password<input type="password"
+                        name="password" required></label><button><i data-lucide="log-in" aria-hidden="true"></i> เข้าสู่ระบบ</button>
+            </form></section><%- include('../partials/footer') %>

@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+<div class="row">
+  <div class="page-heading">
+    <p class="eyebrow">CONTROL ROOM</p>
+    <h1>จัดการสินค้า</h1>
+    <p>ดูแลรายการสินค้าและสต็อกในร้าน</p>
+  </div>
+</div>
+
+<p class="admin-actions">
+  <a class="primary-link" href="/admin/products/new"><i data-lucide="plus" aria-hidden="true"></i> เพิ่มสินค้า</a>
+  <a class="secondary-link" href="/admin/orders"><i data-lucide="clipboard-list" aria-hidden="true"></i> ดูคำสั่งซื้อ</a>
+</p>
+
+<form method="get" action="/admin" class="search">
+  <i data-lucide="search" aria-hidden="true"></i>
+  <input name="q" value="<%= q %>" placeholder="ค้นหาสินค้า">
+  <button type="submit"><i data-lucide="search" aria-hidden="true"></i> ค้นหา</button>
+</form>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>เรื่อง</th><th>ผู้แต่ง / ผู้วาด</th><th>ราคา</th><th>สต็อก</th><th>จัดการ</th></tr></thead>
+    <tbody>
+      <% products.forEach(p => { %>
+        <tr>
+          <td><%= p.name %></td>
+          <td><%= p.author || 'ยังไม่ระบุ' %></td>
+          <td>฿<%= p.price.toLocaleString('th-TH') %></td>
+          <td><%= p.stock %></td>
+          <td class="admin-product-actions">
+            <a class="secondary-link" href="/admin/products/<%= p.id %>/edit"><i data-lucide="pencil" aria-hidden="true"></i> แก้ไข</a>
+            <form method="post" action="/admin/products/<%= p.id %>/delete" class="inline" onsubmit="return confirm('ยืนยันลบสินค้านี้?')">
+              <button class="danger" type="submit"><i data-lucide="trash-2" aria-hidden="true"></i> ลบ</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/footer') %>

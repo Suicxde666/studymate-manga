@@ -1,0 +1,70 @@
+<%- include('../partials/header') %>
+<div id="page-content">
+  <p><a class="back-link" href="/"><i data-lucide="arrow-left" aria-hidden="true"></i> กลับไปหน้าร้าน</a></p>
+  <article class="product-detail">
+    <img class="detail-cover" src="<%= product.imageUrl || 'https://placehold.co/400x560/e9e1d5/40352b?text=Manga+Cover' %>" alt="ปก <%= product.name %>">
+    <div class="detail-copy">
+      <p class="category-label"><%= product.category %></p>
+      <h1><%= product.name %></h1>
+      <p>ผู้แต่ง / ผู้วาด: <%= product.author || 'ยังไม่ระบุ' %></p>
+      <p><%= product.description || 'ไม่มีเรื่องย่อ' %></p>
+
+      <div class="detail-price-row">
+        <strong class="detail-price">฿<%= product.price.toLocaleString('th-TH') %></strong>
+        <span class="stock-status <%= product.stock > 5 ? 'in-stock' : product.stock > 0 ? 'low-stock' : 'out-stock' %>">
+          <i data-lucide="<%= product.stock > 0 ? 'circle-check' : 'circle-x' %>" aria-hidden="true"></i>
+          <%= product.stock > 5 ? 'พร้อมอ่าน (ตัวอย่าง)' : product.stock > 0 ? `เหลือ ${product.stock} สิทธิ์` : 'หมดชั่วคราว' %>
+        </span>
+      </div>
+
+      <form method="post" action="/cart/add/<%= product.id %>" class="detail-buy-form">
+        <label for="quantity">จำนวนสิทธิ์</label>
+        <div class="quantity-control">
+          <button type="button" class="quantity-step" data-step="-1" aria-label="ลดจำนวน" <%= product.stock === 0 ? 'disabled' : '' %>>
+            <i data-lucide="minus" aria-hidden="true"></i>
+          </button>
+          <input id="quantity" name="quantity" type="number" min="1" max="<%= product.stock %>" value="1" required <%= product.stock === 0 ? 'disabled' : '' %> aria-label="จำนวนสิทธิ์ที่ต้องการ">
+          <button type="button" class="quantity-step" data-step="1" aria-label="เพิ่มจำนวน" <%= product.stock === 0 ? 'disabled' : '' %>>
+            <i data-lucide="plus" aria-hidden="true"></i>
+          </button>
+        </div>
+        <p class="remaining-stock">สินค้าคงเหลือ <strong><%= product.stock %></strong> สิทธิ์</p>
+        <p class="detail-total">ยอดรวม: ฿<strong id="detail-total" data-price="<%= product.price %>"><%= product.price.toLocaleString('th-TH') %></strong></p>
+        <button class="detail-add-button" type="submit" <%= product.stock === 0 ? 'disabled' : '' %>>
+          <i data-lucide="shopping-bag" aria-hidden="true"></i> เพิ่มลงตะกร้า
+        </button>
+      </form>
+
+      <section class="detail-extra">
+        <h2>รายละเอียดสินค้า</h2>
+        <dl>
+          <div><dt>ชื่อเรื่อง</dt><dd><%= product.name %></dd></div>
+          <div><dt>ผู้แต่ง / ผู้วาด</dt><dd><%= product.author || 'ยังไม่ระบุ' %></dd></div>
+          <div><dt>หมวดหมู่</dt><dd><%= product.category %></dd></div>
+          <div><dt>ประเภทสินค้า</dt><dd>สิทธิ์อ่านดิจิทัล (ตัวอย่าง)</dd></div>
+        </dl>
+        <h3>เรื่องย่อ</h3>
+        <p><%= product.description || 'ยังไม่มีเรื่องย่อ' %></p>
+        <p class="digital-note">* คำสั่งซื้อและประวัติจำลองในโปรเจกต์นี้ ยังไม่มีไฟล์ให้อ่านหรือดาวน์โหลดจริง</p>
+      </section>
+    </div>
+  </article>
+  <script>
+    (() => {
+      const input = document.getElementById('quantity');
+      const total = document.getElementById('detail-total');
+      if (!input || !total) return;
+      const updateTotal = () => {
+        const quantity = Math.max(Number(input.min), Math.min(Number(input.max), Number(input.value || 1)));
+        input.value = quantity;
+        total.textContent = (Number(total.dataset.price) * quantity).toLocaleString('th-TH');
+      };
+      document.querySelectorAll('.quantity-step').forEach(button => button.addEventListener('click', () => {
+        input.value = Number(input.value || 1) + Number(button.dataset.step);
+        updateTotal();
+      }));
+      input.addEventListener('input', updateTotal);
+    })();
+  </script>
+</div>
+<%- include('../partials/footer') %>

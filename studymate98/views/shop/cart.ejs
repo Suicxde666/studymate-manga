@@ -1,0 +1,26 @@
+<%- include('../partials/header') %>
+    <section class="page-heading"><p class="eyebrow">YOUR BOOKSHELF</p><h1>ตะกร้าของคุณ</h1><p>ตรวจสอบรายการก่อนยืนยันคำสั่งซื้อ</p></section>
+    <section class="cart-panel">
+    <% if(error){ %>
+        <p class="error">
+            <%= error %>
+        </p>
+        <% } %>
+            <% items.forEach(i=> { %><div class="line"><span>
+                        <%= i.product.name %> × <%= i.quantity %>
+                    </span><strong>฿<%= (i.product.price*i.quantity).toLocaleString('th-TH') %></strong>
+                    <form method="post" action="/cart/remove/<%= i.product.id %>"><button class="danger"><i data-lucide="trash-2" aria-hidden="true"></i> ลบ</button>
+                    </form>
+                </div>
+                <% }) %>
+                    <h2>รวม ฿<%= total.toLocaleString('th-TH') %>
+                    </h2>
+                    <% if(items.length){ %>
+                        <h2>ยืนยันสั่งซื้อ</h2>
+                        <p class="digital-note">สินค้าตัวอย่างในโปรเจกต์นี้จำลองเป็นสินค้าดิจิทัล ไม่ต้องกรอกที่อยู่หรือข้อมูลจัดส่ง ยอดสั่งซื้อจะหักจากยอดเงินจำลองในบัญชี</p><form method="post" action="/checkout" class="stack cart-order-form"><button class="fancy cart-order-button" type="submit"><span class="top-key"></span><span class="text">สั่งซื้อ</span><span class="bottom-key-1"></span><span class="bottom-key-2"></span></button>
+                        </form>
+                        <% } else { %>
+            <div class="empty-state"><i data-lucide="shopping-basket" aria-hidden="true"></i><h2>ตะกร้ายังว่างอยู่</h2><p>ลองเลือกมังงะที่ชอบมาใส่ตะกร้าก่อนนะ</p><a class="primary-link" href="/"><i data-lucide="arrow-left" aria-hidden="true"></i> กลับไปเลือกหนังสือ</a></div>
+                            <% } %>
+            </section>
+                                <%- include('../partials/footer') %>

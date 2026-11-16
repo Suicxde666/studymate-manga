@@ -1,0 +1,23 @@
+<%- include('../partials/header') %>
+<h1>คำสั่งซื้อ</h1>
+<p><a class="back-link" href="/admin"><i data-lucide="arrow-left" aria-hidden="true"></i> กลับไปจัดการสินค้า</a></p>
+<% if (!orders.length) { %>
+  <p>ยังไม่มีคำสั่งซื้อ</p>
+<% } else { %>
+  <% orders.forEach(order => { %>
+    <article class="card">
+      <h2>คำสั่งซื้อ <%= order.id %></h2>
+      <p>ผู้ซื้อ: <%= order.customerName %></p>
+      <p>โทรศัพท์: <%= order.phone %></p>
+      <p>สถานะ: <%= order.status %></p>
+      <ul>
+        <% order.items.forEach(item => { %>
+          <li><%= item.name %> × <%= item.quantity %> — ฿<%= (item.unitPrice * item.quantity).toLocaleString('th-TH') %></li>
+        <% }) %>
+      </ul>
+      <strong>รวม ฿<%= order.total.toLocaleString('th-TH') %></strong>
+      <p><%= order.createdAt.toLocaleString('th-TH') %></p>
+    </article>
+  <% }) %>
+<% } %>
+<%- include('../partials/footer') %>

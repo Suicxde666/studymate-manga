@@ -1,0 +1,6 @@
+<%- include('../partials/header') %>
+    <h1><i data-lucide="circle-check" aria-hidden="true"></i> สั่งซื้อสำเร็จ (ตัวอย่าง)</h1>
+    <p>เลขคำสั่งซื้อ: <code><%= order.id %></code></p>
+    <p>ยอดรวม: ฿<%= order.total.toLocaleString('th-TH') %>
+    </p>
+    <p>ยังไม่มีการชำระเงินจริง</p><a class="back-link" href="/"><i data-lucide="arrow-left" aria-hidden="true"></i> กลับหน้าร้าน</a><%- include('../partials/footer') %>

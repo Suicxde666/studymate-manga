@@ -1,0 +1,122 @@
+<%- include('../partials/header') %>
+
+<section class="topup-page">
+  <p class="eyebrow">WALLET TOP UP</p>
+  <h1>เติมเงิน</h1>
+  <p class="demo-note">ตัวอย่างหน้าระบบเติมเงิน — ยังไม่รองรับการชำระเงินจริง</p>
+
+  <div class="payment-methods">
+    <button class="payment-method active" type="button" data-method="voucher">
+      <i data-lucide="gift" aria-hidden="true"></i><span>TrueMoney Voucher</span>
+    </button>
+    <button class="payment-method" type="button" data-method="bank">
+      <i data-lucide="landmark" aria-hidden="true"></i><span>Bank Transfer</span>
+    </button>
+    <button class="payment-method" type="button" data-method="crypto">
+      <i data-lucide="bitcoin" aria-hidden="true"></i><span>Cryptocurrency</span>
+    </button>
+    <button class="payment-method" type="button" data-method="coupon">
+      <i data-lucide="ticket" aria-hidden="true"></i><span>Coupon Code</span>
+    </button>
+  </div>
+
+  <div class="topup-panel">
+    <h2><span id="method-icon-wrap"><i data-lucide="gift" aria-hidden="true"></i></span> <span id="method-title">เติมเงินด้วยซองอั่งเปา</span></h2>
+    <p id="method-description">
+      วางลิงก์ซองอั่งเปาเพื่อดูตัวอย่างขั้นตอน
+      <strong>ไม่มีการตรวจสอบหรือรับเงินจริง</strong>
+    </p>
+
+    <form id="demo-topup-form">
+      <label for="payment-input" id="input-label">
+        ลิงก์ซอง TrueMoney (ตัวอย่าง)
+      </label>
+
+      <input
+        id="payment-input"
+        type="text"
+        placeholder="วางลิงก์หรือกรอกข้อมูลตัวอย่าง"
+        autocomplete="off"
+      >
+
+      <p class="fee-note">
+        ค่าธรรมเนียมตัวอย่าง <strong>2.9%</strong>
+      </p>
+
+      <button type="submit" class="confirm-topup">
+        ยืนยันการเติมเงิน <i data-lucide="arrow-right" aria-hidden="true"></i>
+      </button>
+    </form>
+
+    <p id="demo-message" class="demo-message" role="status" hidden></p>
+  </div>
+</section>
+
+<script>
+  const methods = {
+    voucher: {
+      title: 'เติมเงินด้วยซองอั่งเปา', icon: 'gift',
+      description: 'วางลิงก์ซองอั่งเปาเพื่อดูตัวอย่างขั้นตอน ไม่มีการตรวจสอบหรือรับเงินจริง',
+      label: 'ลิงก์ซอง TrueMoney (ตัวอย่าง)',
+      placeholder: 'https://gift.truemoney.com/campaign/?v=...',
+      fee: 'ค่าธรรมเนียมตัวอย่าง 2.9%'
+    },
+    bank: {
+      title: 'เติมเงินผ่านธนาคาร', icon: 'landmark',
+      description: 'หน้านี้จะแสดงรายละเอียดบัญชีและขั้นตอนแจ้งโอนในอนาคต',
+      label: 'เลขอ้างอิงการโอน (ตัวอย่าง)',
+      placeholder: 'กรอกเลขอ้างอิงตัวอย่าง',
+      fee: 'ค่าธรรมเนียมขึ้นอยู่กับช่องทาง'
+    },
+    crypto: {
+      title: 'เติมเงินด้วย Cryptocurrency', icon: 'bitcoin',
+      description: 'ในระบบจริง หน้านี้จะแสดงเครือข่ายและที่อยู่กระเป๋าสำหรับรับเงิน',
+      label: 'Transaction ID (ตัวอย่าง)',
+      placeholder: 'กรอก Transaction ID ตัวอย่าง',
+      fee: 'ค่าธรรมเนียมเครือข่ายอาจแตกต่างกัน'
+    },
+    coupon: {
+      title: 'เติมเงินด้วย Coupon Code', icon: 'ticket',
+      description: 'กรอกรหัสคูปองเพื่อดูตัวอย่างการตรวจสอบรหัส',
+      label: 'รหัสคูปอง',
+      placeholder: 'เช่น DEMO-1234',
+      fee: 'ไม่มีค่าธรรมเนียมในตัวอย่างนี้'
+    }
+  };
+
+  const buttons = document.querySelectorAll('.payment-method');
+  const title = document.getElementById('method-title');
+  const titleIconWrap = document.getElementById('method-icon-wrap');
+  const description = document.getElementById('method-description');
+  const label = document.getElementById('input-label');
+  const input = document.getElementById('payment-input');
+  const fee = document.querySelector('.fee-note');
+  const message = document.getElementById('demo-message');
+
+  buttons.forEach(button => {
+    button.addEventListener('click', () => {
+      buttons.forEach(item => item.classList.remove('active'));
+      button.classList.add('active');
+
+      const selected = methods[button.dataset.method];
+      title.textContent = selected.title;
+      titleIconWrap.innerHTML = `<i data-lucide="${selected.icon}" aria-hidden="true"></i>`;
+      description.textContent = selected.description;
+      label.textContent = selected.label;
+      input.placeholder = selected.placeholder;
+      fee.textContent = selected.fee;
+      input.value = '';
+      message.hidden = true;
+      if (window.lucide) lucide.createIcons({ root: titleIconWrap });
+    });
+  });
+
+  document.getElementById('demo-topup-form').addEventListener('submit', event => {
+    event.preventDefault();
+    message.textContent =
+      'นี่เป็นหน้าตัวอย่างเท่านั้น ระบบยังไม่ได้ตรวจสอบหรือเติมเงินจริง';
+    message.hidden = false;
+  });
+</script>
+
+<%- include('../partials/footer') %>

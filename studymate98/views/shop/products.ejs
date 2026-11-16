@@ -1,0 +1,82 @@
+<%- include('../partials/header') %>
+<section class="page-heading products-heading">
+  <p class="eyebrow">THE MANGA SHELF</p>
+  <h1>สินค้าทั้งหมด</h1>
+  <p>ค้นหาเรื่องใหม่ที่อยากอ่าน</p>
+</section>
+
+<form method="get" action="/products" class="catalog-filters">
+  <label class="search-field">
+    <span class="sr-only">ค้นหาชื่อเรื่องหรือผู้แต่ง</span>
+    <i class="search-icon" data-lucide="search" aria-hidden="true"></i>
+    <input type="search" name="q" value="<%= q %>" placeholder="ค้นหาชื่อเรื่องหรือผู้แต่ง">
+  </label>
+  <details class="catalog-dropdown">
+    <summary class="dropdown-trigger" aria-label="เลือกหมวดหมู่">
+      <span class="dropdown-label"><%= category || 'ทุกหมวดหมู่' %></span>
+      <i data-lucide="chevron-down" aria-hidden="true"></i>
+    </summary>
+    <input type="hidden" name="category" value="<%= category || '' %>">
+    <div class="submenu" role="group" aria-label="เลือกหมวดหมู่">
+      <button class="submenu-link <%= !category ? 'is-selected' : '' %>" type="button" data-value="">ทุกหมวดหมู่</button>
+      <% categories.forEach(c => { %>
+        <button class="submenu-link <%= category === c ? 'is-selected' : '' %>" type="button" data-value="<%= c %>"><%= c %></button>
+      <% }) %>
+    </div>
+  </details>
+  <details class="catalog-dropdown">
+    <summary class="dropdown-trigger" aria-label="เรียงสินค้า">
+      <span class="dropdown-label"><%= ({ 'newest': 'มาใหม่', 'name-asc': 'ชื่อ ก - ฮ', 'name-desc': 'ชื่อ ฮ - ก', 'price-asc': 'ราคาต่ำไปสูง', 'price-desc': 'ราคาสูงไปต่ำ' })[sort] || 'มาใหม่' %></span>
+      <i data-lucide="chevron-down" aria-hidden="true"></i>
+    </summary>
+    <input type="hidden" name="sort" value="<%= sort || 'newest' %>">
+    <div class="submenu" role="group" aria-label="เรียงสินค้า">
+      <button class="submenu-link <%= sort === 'newest' ? 'is-selected' : '' %>" type="button" data-value="newest">มาใหม่</button>
+      <button class="submenu-link <%= sort === 'name-asc' ? 'is-selected' : '' %>" type="button" data-value="name-asc">ชื่อ ก - ฮ</button>
+      <button class="submenu-link <%= sort === 'name-desc' ? 'is-selected' : '' %>" type="button" data-value="name-desc">ชื่อ ฮ - ก</button>
+      <button class="submenu-link <%= sort === 'price-asc' ? 'is-selected' : '' %>" type="button" data-value="price-asc">ราคาต่ำไปสูง</button>
+      <button class="submenu-link <%= sort === 'price-desc' ? 'is-selected' : '' %>" type="button" data-value="price-desc">ราคาสูงไปต่ำ</button>
+    </div>
+  </details>
+  <button class="filter-button" type="submit"><i data-lucide="search" aria-hidden="true"></i> ค้นหา</button>
+</form>
+
+<p class="result-count products-count">พบ <%= products.length %> รายการ</p>
+<% if (products.length) { %>
+  <div class="manga-grid all-products-grid">
+    <% products.forEach(p => { %>
+      <article class="manga-card">
+        <a class="manga-cover-link" href="/products/<%= p.id %>">
+          <img class="manga-cover" src="<%= p.imageUrl || 'https://placehold.co/400x560/11152a/e8eaff?text=Manga+Cover' %>" alt="ปก <%= p.name %>" width="400" height="560" loading="lazy" decoding="async">
+          <span class="cover-badge"><%= p.category %></span>
+        </a>
+        <div class="manga-info">
+          <p class="manga-author"><%= p.author || 'ไม่ระบุผู้แต่ง' %></p>
+          <h3><a href="/products/<%= p.id %>"><%= p.name %></a></h3>
+          <div class="manga-meta">
+            <strong class="manga-price">฿<%= p.price.toLocaleString('th-TH') %></strong>
+            <% if (p.stock > 0) { %>
+              <span class="stock-status in-stock"><i data-lucide="circle-check" aria-hidden="true"></i> เหลือ <%= p.stock %></span>
+            <% } else { %>
+              <span class="stock-status out-stock"><i data-lucide="circle-x" aria-hidden="true"></i> สินค้าหมด</span>
+            <% } %>
+          </div>
+          <div class="manga-actions">
+            <a class="detail-button" href="/products/<%= p.id %>"><i data-lucide="eye" aria-hidden="true"></i> รายละเอียด</a>
+            <form method="post" action="/cart/add/<%= p.id %>">
+              <button class="add-button order-button" type="submit" <%= p.stock === 0 ? 'disabled' : '' %>><i data-lucide="shopping-bag" aria-hidden="true"></i> สั่งซื้อ</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+<% } else { %>
+  <div class="empty-state">
+    <i data-lucide="search-x" aria-hidden="true"></i>
+    <h2>ไม่พบสินค้าที่ค้นหา</h2>
+    <p>ลองใช้คำค้นหรือหมวดหมู่อื่น</p>
+    <a href="/products">ล้างตัวกรอง</a>
+  </div>
+<% } %>
+<%- include('../partials/footer') %>

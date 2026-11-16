@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+<section class="account-panel">
+  <p class="eyebrow">ORDER HISTORY</p>
+  <h1>ประวัติคำสั่งซื้อ</h1>
+  <% if (orders.length) { %>
+    <% orders.forEach(order => { %>
+      <article class="card">
+        <h2>คำสั่งซื้อ <%= order.id %></h2>
+        <p><%= order.createdAt.toLocaleString('th-TH') %> · สถานะ <%= order.status === 'completed' ? 'สำเร็จ' : order.status %> · ชำระด้วยยอดเงินในบัญชี</p>
+        <ul><% order.items.forEach(item => { %><li><%= item.name %> × <%= item.quantity %> — ฿<%= (item.unitPrice * item.quantity).toLocaleString('th-TH') %></li><% }) %></ul>
+        <strong>รวม ฿<%= order.total.toLocaleString('th-TH') %></strong>
+        <button class="download-placeholder" type="button" disabled title="ระบบดาวน์โหลดยังไม่เปิดใช้งาน"><i data-lucide="download" aria-hidden="true"></i> ดาวน์โหลด (ยังไม่เปิดใช้งาน)</button>
+      </article>
+    <% }) %>
+  <% } else { %><p>ยังไม่มีคำสั่งซื้อ</p><% } %>
+  <p><a class="back-link" href="/products"><i data-lucide="arrow-left" aria-hidden="true"></i> กลับไปเลือกสินค้า</a></p>
+</section>
+<%- include('../partials/footer') %>

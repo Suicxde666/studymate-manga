@@ -1,0 +1,14 @@
+<%- include('../partials/header') %>
+<section class="auth-panel">
+  <p class="eyebrow">WELCOME BACK</p>
+  <h1>เข้าสู่ระบบ</h1>
+  <p class="subtext">ใช้ชื่อผู้ใช้หรืออีเมลที่สมัครไว้</p>
+  <% if (error) { %><p class="auth-error" role="alert"><%= error %></p><% } %>
+  <form action="/auth/login" method="post" class="auth-form">
+    <label>ชื่อผู้ใช้หรืออีเมล <input name="login" value="<%= form.login || '' %>" required autocomplete="username"></label>
+    <label>รหัสผ่าน <input type="password" name="password" required autocomplete="current-password"></label>
+    <button type="submit"><i data-lucide="log-in" aria-hidden="true"></i> เข้าสู่ระบบ</button>
+  </form>
+  <p class="auth-switch">ยังไม่มีบัญชี? <a href="/auth/register">สมัครสมาชิก</a></p>
+</section>
+<%- include('../partials/footer') %>

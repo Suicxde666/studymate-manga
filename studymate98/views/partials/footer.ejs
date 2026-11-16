@@ -1,0 +1,420 @@
+</main>
+
+<footer>
+  <span class="footer-brand"><i data-lucide="sparkles" aria-hidden="true"></i> StudyMate
+    MANGA</span>
+  <span>เรื่องราวดี ๆ จากอีกฟากของจักรวาล</span>
+  <small>โปรเจกต์ร้านหนังสือมังงะเพื่อการศึกษา · ไม่มีการชำระเงินจริง</small>
+</footer>
+
+<aside class="cookie-notice" id="cookie-notice" role="status" aria-label="แจ้งการใช้คุกกี้" hidden>
+  <div>
+    <strong>คุกกี้ที่จำเป็น</strong>
+    <p>เว็บไซต์ใช้คุกกี้สำหรับการเข้าสู่ระบบและตะกร้าสินค้า ไม่มีคุกกี้โฆษณาหรือติดตาม</p>
+  </div>
+  <button type="button" id="cookie-notice-ack">รับทราบ</button>
+</aside>
+
+<button type="button" class="scroll-top-button" id="scroll-top-button" aria-label="กลับขึ้นด้านบน"
+  title="กลับขึ้นด้านบน">
+  <i data-lucide="chevron-up" aria-hidden="true"></i>
+</button>
+
+<script>
+  (() => {
+    const music = document.getElementById('background-music');
+    const toggle = document.getElementById('music-toggle');
+    const player = document.getElementById('music-player-card');
+    let tracks = [];
+    try {
+      tracks = JSON.parse(decodeURIComponent(music?.dataset.musicTracks || '%5B%5D'));
+    } catch (_) { }
+    const title = document.getElementById('music-track-title');
+    const artist = document.getElementById('music-track-artist');
+    const coverImage = document.getElementById('music-cover-image');
+    const seek = document.getElementById('music-seek');
+    const currentTimeLabel = document.getElementById('music-current-time');
+    const durationLabel = document.getElementById('music-duration');
+    const favorite = document.getElementById('music-favorite');
+    const previous = document.getElementById('music-previous');
+    const next = document.getElementById('music-next');
+    const muteButton = document.getElementById('music-mute');
+    const repeatButton = document.getElementById('music-repeat');
+    const scrollTopButton = document.getElementById('scroll-top-button');
+    const cookieNotice = document.getElementById('cookie-notice');
+    const cookieNoticeAck = document.getElementById('cookie-notice-ack');
+    const readSession = key => {
+      try {
+        return localStorage.getItem(key);
+      } catch (_) {
+        return null;
+      }
+    };
+
+    const writeSession = (key, value) => {
+      try {
+        localStorage.setItem(key, value);
+      } catch (_) { }
+    };
+    const trackKey = 'StudyMate-music-track';
+    const trackTimeKey = index =>
+      `StudyMate-music-time:${encodeURIComponent(tracks[index]?.src || String(index))}`;
+    const savedTrackIndex = Number(
+      readSession(trackKey) || readSession('orbit-music-track') || 0
+    );
+    let currentTrack = Number.isInteger(savedTrackIndex) && savedTrackIndex >= 0 && savedTrackIndex < tracks.length
+      ? savedTrackIndex
+      : 0;
+    // Migrate the old single-track position to the last selected track once.
+    const legacyTime = readSession('orbit-music-time') || readSession('StudyMate-music-time');
+    if (legacyTime && !readSession(trackTimeKey(currentTrack))) {
+      writeSession(trackTimeKey(currentTrack), legacyTime);
+    }
+    let isSeeking = false;
+    let musicReady = false;
+    const formatTime = value => {
+      if (!Number.isFinite(value)) return '0:00';
+      const seconds = Math.max(0, Math.floor(value));
+      return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    };
+    const retryAutoplay = event => {
+      if (!music || !musicReady || !music.paused || event.target.closest?.('.cookie-notice, .music-player-card')) return;
+      music.play().catch(() => { });
+    };
+
+    const hasCookieNoticeChoice = document.cookie.split('; ').some(value => value.startsWith('StudyMate-cookie-notice='));
+    if (cookieNotice && !hasCookieNoticeChoice) cookieNotice.hidden = false;
+    cookieNoticeAck?.addEventListener('click', () => {
+      const secure = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `StudyMate-cookie-notice=acknowledged; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
+      if (cookieNotice) cookieNotice.hidden = true;
+    });
+
+    const renderMusicState = () => {
+      if (!music || !toggle) return;
+      const playing = !music.paused;
+      toggle.innerHTML = `<i data-lucide="${playing ? 'pause' : 'play'}" aria-hidden="true"></i>`;
+      toggle.setAttribute('aria-label', playing ? 'หยุดเพลงชั่วคราว' : 'เล่นเพลง');
+      toggle.setAttribute('title', playing ? 'หยุดเพลงชั่วคราว' : 'เล่นเพลง');
+      player?.classList.toggle('is-playing', playing);
+      if (window.lucide) lucide.createIcons({ root: toggle });
+    };
+
+    const updateTrackLabels = () => {
+      const track = tracks[currentTrack];
+      const cover = track?.cover || '/photo/card1.png';
+      if (coverImage) {
+        // The cover is decorative; do not let browser alt text overlap the player if the file is missing.
+        coverImage.alt = '';
+        coverImage.setAttribute('aria-hidden', 'true');
+        coverImage.onerror = () => {
+          coverImage.style.display = 'none';
+          player?.style.setProperty('--music-card-cover', 'none');
+        };
+        coverImage.onload = () => {
+          coverImage.style.display = '';
+          if (player) {
+            const safeCover = cover.replace(/["\\]/g, '\\$&');
+            player.style.setProperty('--music-card-cover', `url("${safeCover}")`);
+          }
+        };
+        coverImage.src = cover;
+      }
+      if (player) {
+        const safeCover = cover.replace(/["\\]/g, '\\$&');
+        player.style.setProperty('--music-card-cover', `url("${safeCover}")`);
+      }
+      if (title) {
+        const text = track?.title || 'ยังไม่มีเพลง';
+        const marquee = document.createElement('span');
+        const firstCopy = document.createElement('span');
+
+        marquee.className = 'music-title-text';
+        firstCopy.textContent = text;
+        marquee.append(firstCopy);
+        title.replaceChildren(marquee);
+        title.classList.remove('is-scrolling');
+
+        requestAnimationFrame(() => {
+          const shouldScroll = firstCopy.scrollWidth > title.clientWidth;
+          if (shouldScroll) {
+            const secondCopy = firstCopy.cloneNode(true);
+            marquee.append(secondCopy);
+            title.classList.add('is-scrolling');
+          }
+        });
+      }
+      if (artist) artist.textContent = track?.artist || 'เพิ่มไฟล์เพลงใน public/audio';
+      writeSession(trackKey, String(currentTrack));
+      const disabled = tracks.length < 1;
+      if (previous) previous.disabled = disabled;
+      if (next) next.disabled = disabled;
+    };
+
+    const setTrack = async index => {
+      if (!music || !tracks.length) return;
+      if (Number.isFinite(music.currentTime) && Number.isFinite(music.duration)) {
+        writeSession(trackTimeKey(currentTrack), String(music.currentTime));
+      }
+      currentTrack = (index + tracks.length) % tracks.length;
+      const track = tracks[currentTrack];
+      const metadataReady = new Promise(resolve => {
+        music.addEventListener('loadedmetadata', resolve, { once: true });
+      });
+      music.src = track.src;
+      music.load();
+      updateTrackLabels();
+      if (typeof updateFavorite === 'function') updateFavorite();
+      await metadataReady;
+      const savedTime = Number(readSession(trackTimeKey(currentTrack)) || 0);
+      music.currentTime = savedTime > 0 && savedTime < music.duration ? savedTime : 0;
+      musicReady = true;
+      updateProgress();
+      try { await music.play(); } catch (_) { renderMusicState(); }
+    };
+
+    const updateProgress = () => {
+      if (!music) return;
+      const duration = Number.isFinite(music.duration) ? music.duration : 0;
+      if (durationLabel) durationLabel.textContent = formatTime(duration);
+      if (currentTimeLabel) currentTimeLabel.textContent = formatTime(music.currentTime);
+      if (seek && !isSeeking) seek.value = duration ? String(Math.round(music.currentTime / duration * 1000)) : '0';
+      if (player) player.style.setProperty('--progress', `${duration ? music.currentTime / duration * 100 : 0}%`);
+      if (duration) writeSession(trackTimeKey(currentTrack), String(music.currentTime));
+    };
+
+    const restoreMusicAndStart = () => {
+      const savedTime = Number(readSession(trackTimeKey(currentTrack)) || 0);
+      music.currentTime = savedTime > 0 && savedTime < music.duration ? savedTime : 0;
+      musicReady = true;
+      updateProgress();
+      music.play().catch(() => renderMusicState());
+    };
+
+    if (music) {
+      let savedVolume = 0.3;
+      try {
+        const storedVolume = localStorage.getItem('StudyMate-music-volume');
+        if (storedVolume !== null) {
+          const volume = Number(storedVolume);
+          if (Number.isFinite(volume) && volume >= 0 && volume <= 1) savedVolume = volume;
+        }
+      } catch (_) { }
+      music.volume = savedVolume;
+      const updateMuteButton = () => {
+        if (!music || !muteButton) return;
+
+        const muted = music.muted || music.volume === 0;
+        muteButton.innerHTML =
+          `<i data-lucide="${muted ? 'volume-x' : 'volume-2'}" aria-hidden="true"></i>`;
+        muteButton.setAttribute('aria-label', muted ? 'เปิดเสียง' : 'ปิดเสียง');
+        muteButton.setAttribute('title', muted ? 'เปิดเสียง' : 'ปิดเสียง');
+
+        if (window.lucide) lucide.createIcons({ root: muteButton });
+      };
+
+      muteButton?.addEventListener('click', () => {
+        if (!music) return;
+
+        music.muted = !music.muted;
+
+        try {
+          localStorage.setItem('StudyMate-music-muted', String(music.muted));
+        } catch (_) { }
+
+        updateMuteButton();
+      });
+
+      music.loop = readSession('StudyMate-music-repeat') === 'true';
+      const updateRepeatButton = () => {
+        if (!repeatButton || !music) return;
+        repeatButton.classList.toggle('is-active', music.loop);
+        repeatButton.setAttribute('aria-pressed', String(music.loop));
+        repeatButton.setAttribute('aria-label', music.loop ? 'ปิดเล่นซ้ำเพลงนี้' : 'เล่นซ้ำเพลงนี้');
+        repeatButton.setAttribute('title', music.loop ? 'ปิดเล่นซ้ำเพลงนี้' : 'เล่นซ้ำเพลงนี้');
+        repeatButton.innerHTML = `<i data-lucide="${music.loop ? 'repeat-1' : 'repeat'}" aria-hidden="true"></i>`;
+        if (window.lucide) lucide.createIcons({ root: repeatButton });
+      };
+      repeatButton?.addEventListener('click', () => {
+        if (!music) return;
+        music.loop = !music.loop;
+        writeSession('StudyMate-music-repeat', String(music.loop));
+        updateRepeatButton();
+      });
+      updateRepeatButton();
+
+      const selectedTrack = tracks[currentTrack];
+      if (selectedTrack) {
+        const selectedTrackUrl = new URL(selectedTrack.src, location.href).href;
+        if (music.src !== selectedTrackUrl) {
+          music.src = selectedTrack.src;
+          music.load();
+        }
+      }
+
+      updateTrackLabels();
+      if (music.readyState >= 1) restoreMusicAndStart();
+      else music.addEventListener('loadedmetadata', restoreMusicAndStart, { once: true });
+      music.addEventListener('timeupdate', updateProgress);
+      music.addEventListener('loadedmetadata', updateProgress);
+      music.addEventListener('durationchange', updateProgress);
+      music.addEventListener('ended', () => {
+        if (tracks.length > 1) setTrack(currentTrack + 1);
+        else if (tracks.length === 1) { music.currentTime = 0; music.play().catch(() => { }); updateProgress(); }
+      });
+      music.addEventListener('play', renderMusicState);
+      music.addEventListener('pause', renderMusicState);
+      music.addEventListener('play', () => {
+        document.removeEventListener('pointerdown', retryAutoplay);
+        document.removeEventListener('keydown', retryAutoplay);
+      });
+    }
+
+    const saveMusicPosition = () => {
+      if (!music || !Number.isFinite(music.currentTime)) return;
+      writeSession(trackTimeKey(currentTrack), String(music.currentTime));
+      writeSession(trackKey, String(currentTrack));
+    };
+    window.addEventListener('pagehide', saveMusicPosition);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveMusicPosition();
+    });
+
+    document.addEventListener('pointerdown', retryAutoplay);
+    document.addEventListener('keydown', retryAutoplay);
+
+    toggle?.addEventListener('click', async () => {
+      if (!music || !tracks.length) return;
+      if (music.paused) {
+        try { await music.play(); } catch (_) { renderMusicState(); }
+      } else {
+        music.pause();
+      }
+      renderMusicState();
+    });
+
+    previous?.addEventListener('click', () => { if (tracks.length) setTrack(currentTrack - 1); });
+    next?.addEventListener('click', () => { if (tracks.length) setTrack(currentTrack + 1); });
+
+    seek?.addEventListener('input', () => {
+      if (!music || !Number.isFinite(music.duration)) return;
+      isSeeking = true;
+      const time = Number(seek.value) / 1000 * music.duration;
+      if (currentTimeLabel) currentTimeLabel.textContent = formatTime(time);
+      if (player) player.style.setProperty('--progress', `${Number(seek.value) / 10}%`);
+    });
+    seek?.addEventListener('change', () => {
+      if (music && Number.isFinite(music.duration)) music.currentTime = Number(seek.value) / 1000 * music.duration;
+      isSeeking = false;
+      updateProgress();
+    });
+    let favoriteTracks = [];
+    try { favoriteTracks = JSON.parse(localStorage.getItem('StudyMate-favorite-tracks') || '[]'); } catch (_) { }
+    const updateFavorite = () => {
+      const active = favoriteTracks.includes(currentTrack);
+      favorite?.classList.toggle('is-favorite', active);
+      favorite?.setAttribute('aria-pressed', String(active));
+      favorite?.setAttribute('aria-label', active ? 'นำเพลงออกจากรายการโปรด' : 'เพิ่มเพลงในรายการโปรด');
+      if (favorite) favorite.innerHTML = `<i data-lucide="heart" aria-hidden="true"></i>`;
+      if (window.lucide && favorite) lucide.createIcons({ root: favorite });
+    };
+    favorite?.addEventListener('click', () => {
+      favoriteTracks = favoriteTracks.includes(currentTrack)
+        ? favoriteTracks.filter(index => index !== currentTrack)
+        : [...favoriteTracks, currentTrack];
+      try { localStorage.setItem('StudyMate-favorite-tracks', JSON.stringify(favoriteTracks)); } catch (_) { }
+      updateFavorite();
+    });
+    updateFavorite();
+
+    const updateScrollTopButton = () => {
+      scrollTopButton?.classList.toggle('is-visible', window.scrollY > 420);
+    };
+    window.addEventListener('scroll', updateScrollTopButton, { passive: true });
+    scrollTopButton?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    updateScrollTopButton();
+
+    document.querySelectorAll('.catalog-dropdown').forEach(dropdown => {
+      const valueInput = dropdown.querySelector('input[type="hidden"]');
+      const label = dropdown.querySelector('.dropdown-label');
+      dropdown.querySelectorAll('.submenu-link').forEach(option => {
+        option.addEventListener('click', () => {
+          if (!valueInput || !label) return;
+          valueInput.value = option.dataset.value;
+          label.textContent = option.textContent.trim();
+          dropdown.querySelectorAll('.submenu-link').forEach(item => item.classList.remove('is-selected'));
+          option.classList.add('is-selected');
+          dropdown.open = false;
+        });
+      });
+    });
+    document.addEventListener('click', event => {
+      document.querySelectorAll('.catalog-dropdown[open]').forEach(dropdown => {
+        if (!dropdown.contains(event.target)) dropdown.open = false;
+      });
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      document.querySelectorAll('.catalog-dropdown[open]').forEach(dropdown => {
+        dropdown.open = false;
+        dropdown.querySelector('summary')?.focus();
+      });
+    });
+
+    document.querySelectorAll('.profile-menu').forEach(menu => {
+      const dropdown = menu.querySelector('.profile-dropdown');
+      if (!dropdown) return;
+      menu.addEventListener('toggle', () => {
+        dropdown.getAnimations().forEach(animation => animation.cancel());
+        if (menu.open) dropdown.animate(
+          [
+            { opacity: 0, transform: 'translateY(-16px) scale(.92)' },
+            { opacity: 1, transform: 'translateY(0) scale(1)' }
+          ],
+          { duration: 500, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' }
+        );
+      });
+    });
+
+    const initializeIcons = () => {
+      if (window.lucide) lucide.createIcons();
+    };
+    const lucideScript = document.querySelector('script[src*="lucide"]');
+    if (window.lucide) {
+      initializeIcons();
+    } else {
+      document.addEventListener('DOMContentLoaded', initializeIcons, { once: true });
+      lucideScript?.addEventListener('load', initializeIcons, { once: true });
+    }
+    renderMusicState();
+  })();
+</script>
+<script>
+  (() => {
+    const loader = document.getElementById('page-loader');
+    if (!loader) return;
+
+    let alreadyShown = false;
+    try { alreadyShown = sessionStorage.getItem('StudyMate-loader-shown') === 'true'; } catch (_) { }
+    if (alreadyShown) {
+      loader.remove();
+      return;
+    }
+
+    try { sessionStorage.setItem('StudyMate-loader-shown', 'true'); } catch (_) { }
+    const startedAt = performance.now();
+    const hideLoader = () => {
+      const delay = Math.max(0, 5000 - (performance.now() - startedAt));
+      window.setTimeout(() => {
+        loader.classList.add('is-hidden');
+        window.setTimeout(() => loader.remove(), 500);
+      }, delay);
+    };
+
+    if (document.readyState === 'complete') hideLoader();
+    else window.addEventListener('load', hideLoader, { once: true });
+  })();
+</script>
+</body>
+
+</html>

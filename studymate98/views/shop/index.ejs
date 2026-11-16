@@ -1,0 +1,67 @@
+<%- include('../partials/header') %>
+<section class="shop-hero home-hero">
+<video class="hero-video" autoplay muted loop playsinline>
+    <source src="/videos/banner1.mp4" type="video/mp4">
+  </video>
+  <div class="hero-content">
+    <p class="eyebrow">StudyMate MANGA · YOUR NEXT STORY AWAITS</p>
+    <h1>เปิดหน้าถัดไป<br><span>แล้วออกเดินทาง</span></h1>
+    <p class="hero-copy">เรื่องราวจากอีกฟากของจักรวาล รอให้คุณค้นพบอยู่บนชั้นหนังสือของเรา</p>
+    <a class="hero-cta space-cta" href="/products">
+  <span class="space-cta__stars" aria-hidden="true"></span>
+  <span class="space-cta__glow" aria-hidden="true">
+    <i></i><i></i>
+  </span>
+  <i data-lucide="galaxy" aria-hidden="true"></i>
+  <span class="space-cta__text">เลือกดูมังงะ</span>
+  <i data-lucide="arrow-right" aria-hidden="true"></i>
+</a>
+  </div>
+</section>
+
+<section class="recommended-section" aria-labelledby="recommended-title">
+  <div class="section-title-row">
+    <div class="section-title">
+      <span class="section-icon accent-purple"><i data-lucide="sparkles" aria-hidden="true"></i></span>
+      <div><h2 id="recommended-title">สินค้าแนะนำสำหรับคุณ</h2><p>RECOMMENDED PRODUCTS</p></div>
+    </div>
+    <a class="all-products-button" href="/products">
+      <p data-text="ดูสินค้าทั้งหมด">ดูสินค้าทั้งหมด</p>
+      <i data-lucide="arrow-right" aria-hidden="true"></i>
+    </a>
+  </div>
+  <% if (products.length) { %>
+    <div class="manga-grid recommended-grid">
+      <% products.forEach((p, index) => { %>
+        <article class="manga-card">
+          <a class="manga-cover-link" href="/products/<%= p.id %>" aria-label="ดูรายละเอียด <%= p.name %>">
+            <img class="manga-cover" src="<%= p.imageUrl || 'https://placehold.co/400x560/11152a/e8eaff?text=Manga+Cover' %>" alt="ปก <%= p.name %>" width="400" height="560" loading="<%= index < 3 ? 'eager' : 'lazy' %>" decoding="async">
+            <span class="cover-badge recommend-badge"><i data-lucide="sparkles" aria-hidden="true"></i> แนะนำ</span>
+          </a>
+          <div class="manga-info">
+            <p class="manga-author"><%= p.author || 'ไม่ระบุผู้แต่ง' %></p>
+            <h3><a href="/products/<%= p.id %>"><%= p.name %></a></h3>
+            <div class="manga-meta"><strong class="manga-price">฿<%= p.price.toLocaleString('th-TH') %></strong>
+              <% if (p.stock > 0) { %><span class="stock-status in-stock"><i></i> เหลือ <%= p.stock %></span><% } else { %><span class="stock-status out-stock"><i></i> สินค้าหมด</span><% } %>
+            </div>
+            <div class="manga-actions"><a class="detail-button" href="/products/<%= p.id %>"><i data-lucide="eye" aria-hidden="true"></i> รายละเอียด</a><form method="post" action="/cart/add/<%= p.id %>"><button class="add-button order-button" type="submit" <%= p.stock === 0 ? 'disabled' : '' %>><i data-lucide="shopping-bag" aria-hidden="true"></i> สั่งซื้อ</button></form></div>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } else { %><div class="empty-state"><h3>ยังไม่มีสินค้าแนะนำ</h3><p>โปรดลองเข้ามาดูใหม่อีกครั้ง</p></div><% } %>
+</section>
+
+<section class="faq-section" aria-labelledby="faq-title">
+  <div class="section-title"><span class="section-icon question-icon"><i data-lucide="circle-help" aria-hidden="true"></i></span><div><h2 id="faq-title">คำถามที่พบบ่อย</h2><p>FREQUENTLY ASKED QUESTIONS</p></div></div>
+  <div class="faq-list">
+    <details class="faq-item"><summary><span>ซื้อสินค้าในเว็บนี้ได้อย่างไร?</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary><p>เลือกมังงะที่สนใจ กดดูรายละเอียดหรือเพิ่มลงตะกร้า แล้วทำตามขั้นตอนยืนยันคำสั่งซื้อ ระบบนี้เป็นโปรเจกต์เพื่อการศึกษาและยังไม่มีการชำระเงินจริง</p></details>
+    <details class="faq-item"><summary><span>ต้องสมัครสมาชิกก่อนสั่งซื้อหรือไม่?</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary><p>สามารถเลือกชมสินค้าได้โดยไม่ต้องสมัครสมาชิก แต่การสมัครสมาชิกช่วยให้ดูข้อมูลบัญชีและประวัติคำสั่งซื้อของตนเองได้</p></details>
+    <details class="faq-item"><summary><span>เติมเงินหรือชำระเงินจริงได้หรือไม่?</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary><p>ไม่ได้ หน้าการเติมเงินเป็นเพียงตัวอย่างสำหรับสาธิต ไม่มีการตัดเงินจริงและไม่ควรกรอกข้อมูลบัตรหรือข้อมูลทางการเงินจริง</p></details>
+    <details class="faq-item"><summary><span>รูปปกและรายละเอียดสินค้าเป็นข้อมูลจริงหรือไม่?</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary><p>รายการตัวอย่างในระบบจัดทำขึ้นเพื่อการศึกษา ภาพปกที่ไม่มีให้ใช้จะแสดงเป็นภาพ placeholder</p></details>
+    <details class="faq-item"><summary><span>ติดต่อร้านได้ทางไหน?</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary><p>ขณะนี้เป็นเว็บไซต์สาธิตที่ยังไม่ได้เชื่อมช่องทางติดต่อภายนอก สามารถดูข้อมูลโครงการได้ที่ส่วนติดต่อด้านล่าง</p></details>
+  </div>
+</section>
+
+<section class="contact-section" id="contact"><p class="eyebrow">CONTACT</p><h2>ติดต่อเรา</h2><p>StudyMate Manga เป็นร้านหนังสือมังงะตัวอย่างสำหรับโปรเจกต์การศึกษา ยังไม่มีช่องทางซื้อขายหรือติดต่อภายนอก</p></section>
+<%- include('../partials/footer') %>

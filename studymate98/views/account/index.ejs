@@ -1,0 +1,14 @@
+<%- include('../partials/header') %>
+<section class="account-panel">
+  <p class="eyebrow">MY ACCOUNT</p>
+  <h1>สวัสดี, <%= user.username %></h1>
+  <p class="subtext"><%= user.email %></p>
+  <h2>คำสั่งซื้อล่าสุด</h2>
+  <% if (recentOrders.length) { %>
+    <table class="account-orders"><thead><tr><th>เลขคำสั่งซื้อ</th><th>วันที่</th><th>ยอดรวม</th><th>สถานะ</th></tr></thead><tbody>
+      <% recentOrders.forEach(order => { %><tr><td><%= order.id %></td><td><%= order.createdAt.toLocaleDateString('th-TH') %></td><td>฿<%= order.total.toLocaleString('th-TH') %></td><td><%= order.status %></td></tr><% }) %>
+    </tbody></table>
+  <% } else { %><p>ยังไม่มีคำสั่งซื้อ</p><% } %>
+  <p><a href="/account/orders">ดูประวัติคำสั่งซื้อทั้งหมด</a></p>
+</section>
+<%- include('../partials/footer') %>

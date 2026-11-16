@@ -1,0 +1,16 @@
+<%- include('../partials/header') %>
+<section class="auth-panel">
+  <p class="eyebrow">JOIN OUR BOOKSHELF</p>
+  <h1>สมัครสมาชิก</h1>
+  <p class="subtext">สร้างบัญชีเพื่อดูข้อมูลและประวัติคำสั่งซื้อของคุณ</p>
+  <% if (error) { %><p class="auth-error" role="alert"><%= error %></p><% } %>
+  <form action="/auth/register" method="post" class="auth-form">
+    <label>ชื่อผู้ใช้ <input name="username" value="<%= form.username || '' %>" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_]+" autocomplete="username"></label>
+    <label>อีเมล <input type="email" name="email" value="<%= form.email || '' %>" required maxlength="254" autocomplete="email"></label>
+    <label>รหัสผ่าน <input type="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password"></label>
+    <label>ยืนยันรหัสผ่าน <input type="password" name="confirmPassword" required minlength="8" maxlength="72" autocomplete="new-password"></label>
+    <button type="submit"><i data-lucide="user-round-plus" aria-hidden="true"></i> สร้างบัญชี</button>
+  </form>
+  <p class="auth-switch">มีบัญชีแล้ว? <a href="/auth/login">เข้าสู่ระบบ</a></p>
+</section>
+<%- include('../partials/footer') %>

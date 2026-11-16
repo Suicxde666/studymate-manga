@@ -1,0 +1,21 @@
+<%- include('../partials/header') %>
+    <section class="form-panel"><p class="eyebrow">CATALOG MANAGEMENT</p><h1>
+        <%= product && product._id ? 'แก้ไขสินค้า' : 'เพิ่มสินค้า' %>
+    </h1>
+    <% if(error){ %>
+        <p class="error">
+            <%= error %>
+        </p>
+        <% } %>
+            <form class="stack" method="post"
+                action="<%= product && product._id ? '/admin/products/'+product._id+'/edit' : '/admin/products' %>">
+                <label>ชื่อเรื่อง<input name="name" required maxlength="120"
+                        value="<%= product?.name || '' %>"></label><label>รายละเอียด<textarea
+                        name="description"><%= product?.description || '' %></textarea></label><label>ผู้แต่ง / ผู้วาด<input name="author" required maxlength="100" value="<%= product?.author || '' %>"></label><label>ประเภท<input
+                        name="category" value="<%= product?.category || '' %>"></label><label>ราคา<input type="number"
+                        min="0" step="0.01" name="price" required
+                        value="<%= product?.price ?? '' %>"></label><label>จำนวนคงเหลือ<input type="number" min="0"
+                        step="1" name="stock" required value="<%= product?.stock ?? '' %>"></label><label>URL รูปภาพ
+                    (ไม่บังคับ)<input name="imageUrl"
+                        value="<%= product?.imageUrl || '' %>"></label><button type="submit"><i data-lucide="save" aria-hidden="true"></i> บันทึก</button></form>
+            <p><a class="back-link" href="/admin"><i data-lucide="arrow-left" aria-hidden="true"></i> กลับไปจัดการสินค้า</a></p></section><%- include('../partials/footer') %>
