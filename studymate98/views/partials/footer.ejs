@@ -168,7 +168,7 @@
       await metadataReady;
       const savedTime = Number(readSession(trackTimeKey(currentTrack)) || 0);
       music.currentTime = savedTime > 0 && savedTime < music.duration ? savedTime : 0;
-      musicReady = true;
+      musicReady = false;
       updateProgress();
       try { await music.play(); } catch (_) { renderMusicState(); }
     };
@@ -180,8 +180,9 @@
       if (currentTimeLabel) currentTimeLabel.textContent = formatTime(music.currentTime);
       if (seek && !isSeeking) seek.value = duration ? String(Math.round(music.currentTime / duration * 1000)) : '0';
       if (player) player.style.setProperty('--progress', `${duration ? music.currentTime / duration * 100 : 0}%`);
-      if (duration) writeSession(trackTimeKey(currentTrack), String(music.currentTime));
-    };
+  if (duration && musicReady) {
+  writeSession(trackTimeKey(currentTrack), String(music.currentTime));
+}
 
     const restoreMusicAndStart = () => {
       const savedTime = Number(readSession(trackTimeKey(currentTrack)) || 0);
