@@ -2852,3 +2852,84 @@ body {
   .cart-order-button.fancy::before { transition: none; }
 }
 
+.terminal-loader {
+  position: relative;
+  box-sizing: border-box;
+  width: min(19em, calc(100vw - 32px));
+  overflow: hidden;
+  padding: 2.5em 1.2em 1.1em;
+  border: 1px solid rgba(57, 216, 242, 0.35);
+  border-radius: 10px;
+  background: #0c1728;
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.38), 0 0 28px rgba(57, 216, 242, 0.08);
+  color: #39d8f2;
+  font: 500 14px/1.5 "Courier New", Courier, monospace;
+}
+
+.terminal-header {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  height: 1.65em;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.7em;
+  border-bottom: 1px solid rgba(57, 216, 242, 0.16);
+  background: #12233a;
+}
+
+.terminal-title {
+  overflow: hidden;
+  color: #c5d5e9;
+  font: 600 0.72em/1 "Kanit", sans-serif;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.terminal-controls {
+  display: flex;
+  gap: 0.38em;
+}
+
+.terminal-control {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+}
+
+.terminal-control.close { background: #f06472; }
+.terminal-control.minimize { background: #f4c45e; }
+.terminal-control.maximize { background: #53d5a5; }
+
+.terminal-text {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  border-right: 0.18em solid #39d8f2;
+  color: #72eaff;
+  font: 700 0.95em/1.35 "Courier New", Courier, monospace;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 12px rgba(57, 216, 242, 0.35);
+  white-space: nowrap;
+  animation:
+    terminal-type-delete 4s steps(10, end) infinite,
+    terminal-blink-cursor 0.55s step-end infinite;
+}
+
+@keyframes terminal-blink-cursor {
+  50% { border-right-color: transparent; }
+}
+
+@keyframes terminal-type-delete {
+  0%, 10%, 90%, 100% { width: 0; }
+  45%, 55% { width: 10ch; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-text {
+    width: 10ch;
+    border-right-color: transparent;
+    animation: none;
+  }
+}
